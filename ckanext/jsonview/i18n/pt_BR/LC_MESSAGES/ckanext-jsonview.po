@@ -1,0 +1,255 @@
+# Portuguese (Brazil) translations for ckanext-jsonview.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the ckanext-jsonview
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ckanext-jsonview 0.2.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-17 21:01+0000\n"
+"PO-Revision-Date: 2026-12-17 21:02+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: pt_BR <LL@li.org>\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Generated-By: Babel 2.15.0\n"
+
+#: ckanext/jsonview/plugin.py:58
+msgid "Paged JSON"
+msgstr "JSON paginado"
+
+#: ckanext/jsonview/views.py:96 ckanext/jsonview/views.py:101
+msgid "Resource not found."
+msgstr "Recurso não encontrado."
+
+#: ckanext/jsonview/views.py:98
+msgid "Not authorized to see this resource."
+msgstr "Sem permissão para ver este recurso."
+
+#: ckanext/jsonview/views.py:104
+msgid ""
+"Only files uploaded to the site can be paged; this resource points to an "
+"external URL."
+msgstr ""
+"Só arquivos enviados ao portal podem ser paginados; este recurso aponta para"
+" uma URL externa."
+
+#: ckanext/jsonview/views.py:115
+msgid "The file of this resource was not found on the server."
+msgstr "O arquivo deste recurso não foi encontrado no servidor."
+
+#: ckanext/jsonview/views.py:131
+msgid "offset must be >= 0 and limit must be between 1 and {max}."
+msgstr "offset deve ser >= 0 e limit deve estar entre 1 e {max}."
+
+#: ckanext/jsonview/views.py:149
+msgid "The file has no list to count."
+msgstr "O arquivo não tem uma lista para contar."
+
+#: ckanext/jsonview/views.py:166
+msgid "The path \"{path}\" does not point to a list in this file."
+msgstr "O caminho \"{path}\" não aponta para uma lista neste arquivo."
+
+#: ckanext/jsonview/views.py:170
+msgid "Invalid JSON: {error}"
+msgstr "JSON inválido: {error}"
+
+#: ckanext/jsonview/assets/json_view.js:64
+#, python-format
+msgid "[ %(num)s item ]"
+msgid_plural "[ %(num)s items ]"
+msgstr[0] "[ %(num)s item ]"
+msgstr[1] "[ %(num)s itens ]"
+
+#: ckanext/jsonview/assets/json_view.js:67
+#, python-format
+msgid "{ %(num)s key }"
+msgid_plural "{ %(num)s keys }"
+msgstr[0] "{ %(num)s chave }"
+msgstr[1] "{ %(num)s chaves }"
+
+#: ckanext/jsonview/assets/json_view.js:117
+#, python-format
+msgid "show %(shown)s more of %(remaining)s remaining"
+msgstr "mostrar mais %(shown)s de %(remaining)s restantes"
+
+#: ckanext/jsonview/assets/json_view.js:167
+msgid "First page"
+msgstr "Primeira página"
+
+#: ckanext/jsonview/assets/json_view.js:168
+msgid "Previous"
+msgstr "Anterior"
+
+#: ckanext/jsonview/assets/json_view.js:168
+msgid "Previous page"
+msgstr "Página anterior"
+
+#: ckanext/jsonview/assets/json_view.js:169
+msgid "Next"
+msgstr "Próxima"
+
+#: ckanext/jsonview/assets/json_view.js:169
+msgid "Next page"
+msgstr "Próxima página"
+
+#: ckanext/jsonview/assets/json_view.js:170
+msgid "Last page"
+msgstr "Última página"
+
+#: ckanext/jsonview/assets/json_view.js:181
+msgid "Go to item"
+msgstr "Ir para o item"
+
+#: ckanext/jsonview/assets/json_view.js:191
+msgid "Per page"
+msgstr "Por página"
+
+#: ckanext/jsonview/assets/json_view.js:205
+#: ckanext/jsonview/assets/json_view.js:266
+#: ckanext/jsonview/assets/json_view.js:410
+msgid "Expand all"
+msgstr "Expandir todos"
+
+#: ckanext/jsonview/assets/json_view.js:205
+msgid "Open every item on this page"
+msgstr "Abrir todos os itens desta página"
+
+#: ckanext/jsonview/assets/json_view.js:208
+msgid "Count items"
+msgstr "Contar itens"
+
+#: ckanext/jsonview/assets/json_view.js:208
+msgid "Reads the whole file to find the total"
+msgstr "Percorre o arquivo inteiro para saber o total"
+
+#: ckanext/jsonview/assets/json_view.js:212
+msgid "JSON of this page"
+msgstr "JSON desta página"
+
+#: ckanext/jsonview/assets/json_view.js:215
+msgid "Opens the paged URL, which other systems can also use"
+msgstr "Abre a URL paginada, que também pode ser usada por outros sistemas"
+
+#: ckanext/jsonview/assets/json_view.js:219
+msgid "Download the full file"
+msgstr "Baixar arquivo completo"
+
+#: ckanext/jsonview/assets/json_view.js:272
+#, python-format
+msgid ""
+"Could not read the file as JSON (%(error)s). Showing the beginning of the "
+"file."
+msgstr ""
+"Não foi possível ler o arquivo como JSON (%(error)s). Mostrando o início do "
+"arquivo."
+
+#: ckanext/jsonview/assets/json_view.js:276
+#, python-format
+msgid ""
+"The file has no list to page through. Showing the first %(shown)s of "
+"%(size)s; download the file to see the rest."
+msgstr ""
+"O arquivo não tem uma lista para paginar. Mostrando o primeiro %(shown)s de "
+"%(size)s; baixe o arquivo para ver o restante."
+
+#: ckanext/jsonview/assets/json_view.js:278
+msgid "The file has no list to page through. Showing the whole file."
+msgstr ""
+"O arquivo não tem uma lista para paginar. Mostrando o arquivo inteiro."
+
+#: ckanext/jsonview/assets/json_view.js:291
+#, python-format
+msgid "list at \"%(path)s\""
+msgstr "lista em \"%(path)s\""
+
+#: ckanext/jsonview/assets/json_view.js:292
+msgid "list at the root of the file"
+msgstr "lista na raiz do arquivo"
+
+#: ckanext/jsonview/assets/json_view.js:297
+#, python-format
+msgid ""
+"The file has a syntax error at this point: %(error)s. The items below are "
+"the ones read before it."
+msgstr ""
+"O arquivo tem um erro de sintaxe nesta altura: %(error)s. Os itens abaixo "
+"são os que foram lidos antes dele."
+
+#: ckanext/jsonview/assets/json_view.js:303
+msgid "There are no items from this position on."
+msgstr "Não há itens a partir desta posição."
+
+#: ckanext/jsonview/assets/json_view.js:303
+msgid "The list is empty."
+msgstr "A lista está vazia."
+
+#: ckanext/jsonview/assets/json_view.js:330
+msgid "Could not load this page of the file."
+msgstr "Não foi possível carregar esta página do arquivo."
+
+#: ckanext/jsonview/assets/json_view.js:340
+#, python-format
+msgid "%(num)s item"
+msgid_plural "%(num)s items"
+msgstr[0] "%(num)s item"
+msgstr[1] "%(num)s itens"
+
+#: ckanext/jsonview/assets/json_view.js:346
+#, python-format
+msgid "Items %(first)s–%(last)s of %(total)s"
+msgstr "Itens %(first)s–%(last)s de %(total)s"
+
+#: ckanext/jsonview/assets/json_view.js:348
+#, python-format
+msgid "Items %(first)s–%(last)s of … (counting)"
+msgstr "Itens %(first)s–%(last)s de … (contando)"
+
+#: ckanext/jsonview/assets/json_view.js:350
+#, python-format
+msgid "Items %(first)s–%(last)s"
+msgstr "Itens %(first)s–%(last)s"
+
+#: ckanext/jsonview/assets/json_view.js:410
+msgid "Collapse all"
+msgstr "Recolher todos"
+
+#: ckanext/jsonview/templates/jsonview/json_form.html:4
+msgid "List path"
+msgstr "Caminho da lista"
+
+#: ckanext/jsonview/templates/jsonview/json_form.html:5
+msgid "e.g. data or response.records"
+msgstr "ex.: dados ou resposta.registros"
+
+#: ckanext/jsonview/templates/jsonview/json_form.html:9
+msgid ""
+"Where the list to page through is, with dots between the keys. Leave it "
+"blank to detect it automatically: the list at the root of the file or the "
+"first top-level list of an object."
+msgstr ""
+"Onde está a lista a paginar, com pontos entre as chaves. Deixe em branco "
+"para detectar sozinho: a lista na raiz do arquivo ou a primeira lista de "
+"primeiro nível de um objeto."
+
+#: ckanext/jsonview/templates/jsonview/json_form.html:15
+msgid "Items per page"
+msgstr "Itens por página"
+
+#: ckanext/jsonview/templates/jsonview/json_form.html:16
+msgid "site default"
+msgstr "padrão do portal"
+
+#: ckanext/jsonview/templates/jsonview/json_view.html:19
+msgid "This view needs JavaScript. Use the download button of the resource."
+msgstr ""
+"Esta visualização precisa de JavaScript. Use o botão de download do recurso."
+
+#: ckanext/jsonview/templates/jsonview/json_view.html:20
+msgid "Loading…"
+msgstr "Carregando…"

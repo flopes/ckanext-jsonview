@@ -16,8 +16,8 @@
        data-module-itens="{{ jsonview_itens }}"
        data-module-teto="{{ jsonview_teto }}"
        data-module-download="{{ resource.url }}">
-    <noscript>Esta visualização precisa de JavaScript. Use o botão de download do recurso.</noscript>
-    <div class="jsonview-carregando">Carregando…</div>
+    <noscript>{{ _('This view needs JavaScript. Use the download button of the resource.') }}</noscript>
+    <div class="jsonview-carregando">{{ _('Loading…') }}</div>
   </div>
 
   {% block scripts %}{% endblock %}

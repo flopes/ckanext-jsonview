@@ -1,18 +1,18 @@
 {% import 'macros/form.html' as form %}
 
 {{ form.input('caminho', id='field-caminho',
-    label='Caminho da lista',
-    placeholder='ex.: dados ou resposta.registros',
+    label=_('List path'),
+    placeholder=_('e.g. data or response.records'),
     value=data.caminho, error=errors.caminho,
     attrs={'class': 'form-control'}) }}
 <p class="form-text text-muted">
-  Onde está a lista a paginar, com pontos entre as chaves. Deixe em branco para
-  detectar sozinho: a lista na raiz do arquivo ou a primeira lista de primeiro
-  nível de um objeto.
+  {% trans %}Where the list to page through is, with dots between the keys. Leave
+  it blank to detect it automatically: the list at the root of the file or the
+  first top-level list of an object.{% endtrans %}
 </p>
 
 {{ form.input('itens_por_pagina', id='field-itens-por-pagina',
-    label='Itens por página',
-    placeholder='padrão do portal (50)',
+    label=_('Items per page'),
+    placeholder=_('site default'),
     value=data.itens_por_pagina, error=errors.itens_por_pagina,
     type='number', attrs={'class': 'form-control', 'min': 1}) }}

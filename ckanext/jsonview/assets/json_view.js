@@ -7,6 +7,9 @@
  *
  * Todo conteúdo vindo do arquivo entra no DOM por textContent, nunca por
  * innerHTML.
+ *
+ * Textos em inglês, traduzidos pelo i18n do CKAN (ckanext/jsonview/i18n); os
+ * números seguem o idioma da página (<html lang>).
  */
 this.ckan.module('json-view', function ($) {
   'use strict';
@@ -14,6 +17,10 @@ this.ckan.module('json-view', function ($) {
   var PREVIA_MAX = 140;       // caracteres do resumo de cada item
   var FILHOS_POR_VEZ = 200;   // chaves/posições desenhadas por clique em "mais"
   var OPCOES_LIMITE = [20, 50, 100, 200, 500];
+
+  var i18n = window.ckan.i18n;
+  // "pt_BR" (CKAN) -> "pt-BR" (Intl). Idioma inválido cai no do navegador.
+  var IDIOMA = (document.documentElement.lang || '').replace('_', '-') || undefined;
 
   function el(tag, classe, texto) {
     var e = document.createElement(tag);
@@ -26,11 +33,16 @@ this.ckan.module('json-view', function ($) {
     var unidades = ['B', 'KB', 'MB', 'GB'];
     var i = 0;
     while (n >= 1024 && i < unidades.length - 1) { n /= 1024; i++; }
-    return (i === 0 ? n : n.toFixed(1)).toString().replace('.', ',') + ' ' + unidades[i];
+    return formatarNumero(n, i === 0 ? 0 : 1) + ' ' + unidades[i];
   }
 
-  function formatarNumero(n) {
-    return n.toLocaleString('pt-BR');
+  function formatarNumero(n, casas) {
+    var opcoes = { maximumFractionDigits: casas || 0, minimumFractionDigits: casas || 0 };
+    try {
+      return n.toLocaleString(IDIOMA, opcoes);
+    } catch (e) {
+      return n.toLocaleString(undefined, opcoes);
+    }
   }
 
   function tipo(valor) {
@@ -47,8 +59,12 @@ this.ckan.module('json-view', function ($) {
   }
 
   function resumoContainer(valor) {
-    if (Array.isArray(valor)) { return '[ ' + valor.length + ' itens ]'; }
-    return '{ ' + Object.keys(valor).length + ' chaves }';
+    if (Array.isArray(valor)) {
+      return i18n.ngettext('[ %(num)s item ]', '[ %(num)s items ]', valor.length,
+        { num: formatarNumero(valor.length) });
+    }
+    var n = Object.keys(valor).length;
+    return i18n.ngettext('{ %(num)s key }', '{ %(num)s keys }', n, { num: formatarNumero(n) });
   }
 
   // Valor escalar colorido por tipo.
@@ -96,9 +112,10 @@ this.ckan.module('json-view', function ($) {
       destino.appendChild(no(ehLista ? '[' + i + ']' : chave, valor[chave]));
     }
     if (fim < total) {
-      var mais = el('button', 'jv-mais', 'mostrar mais ' +
-        formatarNumero(Math.min(FILHOS_POR_VEZ, total - fim)) + ' de ' +
-        formatarNumero(total - fim) + ' restantes');
+      var mais = el('button', 'jv-mais', i18n._('show %(shown)s more of %(remaining)s remaining', {
+        shown: formatarNumero(Math.min(FILHOS_POR_VEZ, total - fim)),
+        remaining: formatarNumero(total - fim)
+      }));
       mais.type = 'button';
       mais.addEventListener('click', function () {
         destino.removeChild(mais);
@@ -147,10 +164,10 @@ this.ckan.module('json-view', function ($) {
     _montarBarra: function () {
       var barra = el('div', 'jsonview-barra');
 
-      this.btnPrimeira = this._botao('«', 'Primeira página', this._onPrimeira);
-      this.btnAnterior = this._botao('‹ Anterior', 'Página anterior', this._onAnterior);
-      this.btnProxima = this._botao('Próxima ›', 'Próxima página', this._onProxima);
-      this.btnUltima = this._botao('»', 'Última página', this._onUltima);
+      this.btnPrimeira = this._botao('«', this._('First page'), this._onPrimeira);
+      this.btnAnterior = this._botao('‹ ' + this._('Previous'), this._('Previous page'), this._onAnterior);
+      this.btnProxima = this._botao(this._('Next') + ' ›', this._('Next page'), this._onProxima);
+      this.btnUltima = this._botao('»', this._('Last page'), this._onUltima);
       this.posicao = el('span', 'jsonview-posicao');
 
       var nav = el('div', 'jsonview-nav');
@@ -161,7 +178,7 @@ this.ckan.module('json-view', function ($) {
       var ferramentas = el('div', 'jsonview-ferramentas');
 
       var irForm = el('form', 'jsonview-ir');
-      var irRotulo = el('label', null, 'Ir para o item ');
+      var irRotulo = el('label', null, this._('Go to item') + ' ');
       this.irInput = el('input');
       this.irInput.type = 'number';
       this.irInput.min = '1';
@@ -171,7 +188,7 @@ this.ckan.module('json-view', function ($) {
       irForm.addEventListener('submit', this._onIr);
       ferramentas.appendChild(irForm);
 
-      var limRotulo = el('label', null, 'Por página ');
+      var limRotulo = el('label', null, this._('Per page') + ' ');
       this.limSelect = el('select');
       var opcoes = OPCOES_LIMITE.filter(function (n) { return n <= this.teto; }, this);
       if (opcoes.indexOf(this.limit) === -1) { opcoes.push(this.limit); opcoes.sort(function (a, b) { return a - b; }); }
@@ -185,21 +202,21 @@ this.ckan.module('json-view', function ($) {
       limRotulo.appendChild(this.limSelect);
       ferramentas.appendChild(limRotulo);
 
-      this.btnExpandir = this._botao('Expandir todos', 'Abrir todos os itens desta página', this._onExpandir);
+      this.btnExpandir = this._botao(this._('Expand all'), this._('Open every item on this page'), this._onExpandir);
       ferramentas.appendChild(this.btnExpandir);
 
-      this.btnContar = this._botao('Contar itens', 'Percorre o arquivo inteiro para saber o total', this._onContar);
+      this.btnContar = this._botao(this._('Count items'), this._('Reads the whole file to find the total'), this._onContar);
       this.btnContar.style.display = 'none';
       ferramentas.appendChild(this.btnContar);
 
-      this.linkPagina = el('a', 'jsonview-link', 'JSON desta página');
+      this.linkPagina = el('a', 'jsonview-link', this._('JSON of this page'));
       this.linkPagina.target = '_blank';
       this.linkPagina.rel = 'noopener';
-      this.linkPagina.title = 'Abre a URL paginada, que também pode ser usada por outros sistemas';
+      this.linkPagina.title = this._('Opens the paged URL, which other systems can also use');
       ferramentas.appendChild(this.linkPagina);
 
       if (this.options.download) {
-        var baixar = el('a', 'jsonview-link', 'Baixar arquivo completo');
+        var baixar = el('a', 'jsonview-link', this._('Download the full file'));
         baixar.href = this.options.download;
         baixar.target = '_blank';
         baixar.rel = 'noopener';
@@ -246,16 +263,20 @@ this.ckan.module('json-view', function ($) {
 
     _mostrar: function (dados) {
       this.conteudo.textContent = '';
-      this.btnExpandir.textContent = 'Expandir todos';
+      this.btnExpandir.textContent = this._('Expand all');
 
       if (dados.modo === 'trecho') {
         this.barra.classList.add('jsonview-sem-lista');
-        var aviso = dados.erro
-          ? 'Não foi possível ler o arquivo como JSON (' + dados.erro + '). Mostrando o início do arquivo.'
-          : 'O arquivo não tem uma lista para paginar. ' +
-            (dados.truncado ? 'Mostrando o primeiro ' + formatarBytes(dados.texto.length) + ' de ' +
-              formatarBytes(dados.tamanho_arquivo) + '; baixe o arquivo para ver o restante.'
-                            : 'Mostrando o arquivo inteiro.');
+        var aviso;
+        if (dados.erro) {
+          aviso = this._('Could not read the file as JSON (%(error)s). Showing the beginning of the file.',
+            { error: dados.erro });
+        } else if (dados.truncado) {
+          aviso = this._('The file has no list to page through. Showing the first %(shown)s of %(size)s; download the file to see the rest.',
+            { shown: formatarBytes(dados.texto.length), size: formatarBytes(dados.tamanho_arquivo) });
+        } else {
+          aviso = this._('The file has no list to page through. Showing the whole file.');
+        }
         this.conteudo.appendChild(el('p', 'jsonview-aviso', aviso));
         this.conteudo.appendChild(el('pre', 'jsonview-trecho', dados.texto));
         return;
@@ -266,18 +287,20 @@ this.ckan.module('json-view', function ($) {
       if (dados.total !== null && dados.total !== undefined) { this.total = dados.total; }
 
       var partes = [formatarBytes(dados.tamanho_arquivo)];
-      partes.push(this.caminho ? 'lista em "' + this.caminho + '"' : 'lista na raiz do arquivo');
+      partes.push(this.caminho
+        ? this._('list at "%(path)s"', { path: this.caminho })
+        : this._('list at the root of the file'));
       this.info.textContent = partes.join(' · ');
 
       if (dados.erro) {
         this.conteudo.appendChild(el('p', 'jsonview-aviso jsonview-aviso-erro',
-          'O arquivo tem um erro de sintaxe nesta altura: ' + dados.erro +
-          '. Os itens abaixo são os que foram lidos antes dele.'));
+          this._('The file has a syntax error at this point: %(error)s. The items below are the ones read before it.',
+            { error: dados.erro })));
       }
 
       if (!dados.itens.length) {
         this.conteudo.appendChild(el('p', 'jsonview-aviso',
-          this.offset > 0 ? 'Não há itens a partir desta posição.' : 'A lista está vazia.'));
+          this.offset > 0 ? this._('There are no items from this position on.') : this._('The list is empty.')));
       }
 
       var lista = el('ol', 'jsonview-itens');
@@ -304,7 +327,7 @@ this.ckan.module('json-view', function ($) {
     },
 
     _falha: function (xhr) {
-      var msg = 'Não foi possível carregar esta página do arquivo.';
+      var msg = this._('Could not load this page of the file.');
       if (xhr.responseJSON && xhr.responseJSON.erro) { msg = xhr.responseJSON.erro; }
       this.conteudo.textContent = '';
       this.conteudo.appendChild(el('p', 'jsonview-aviso jsonview-aviso-erro', msg));
@@ -313,14 +336,18 @@ this.ckan.module('json-view', function ($) {
     _atualizarPosicao: function (quantos) {
       var texto;
       if (quantos === 0) {
-        texto = this.total !== null ? formatarNumero(this.total) + ' itens' : '';
+        texto = this.total !== null
+          ? this.ngettext('%(num)s item', '%(num)s items', this.total, { num: formatarNumero(this.total) })
+          : '';
       } else {
-        texto = 'Itens ' + formatarNumero(this.offset + 1) + '–' +
-          formatarNumero(this.offset + quantos);
+        var faixa = { first: formatarNumero(this.offset + 1), last: formatarNumero(this.offset + quantos) };
         if (this.total !== null) {
-          texto += ' de ' + formatarNumero(this.total);
+          faixa.total = formatarNumero(this.total);
+          texto = this._('Items %(first)s–%(last)s of %(total)s', faixa);
         } else if (this.contando) {
-          texto += ' de … (contando)';
+          texto = this._('Items %(first)s–%(last)s of … (counting)', faixa);
+        } else {
+          texto = this._('Items %(first)s–%(last)s', faixa);
         }
       }
       this.posicao.textContent = texto;
@@ -380,7 +407,7 @@ this.ckan.module('json-view', function ($) {
       var itens = this.conteudo.querySelectorAll('.jsonview-itens > li > details');
       var abrir = Array.prototype.some.call(itens, function (d) { return !d.open; });
       Array.prototype.forEach.call(itens, function (d) { d.open = abrir; });
-      this.btnExpandir.textContent = abrir ? 'Recolher todos' : 'Expandir todos';
+      this.btnExpandir.textContent = abrir ? this._('Collapse all') : this._('Expand all');
     },
 
     _onContar: function () { this._contar(); }

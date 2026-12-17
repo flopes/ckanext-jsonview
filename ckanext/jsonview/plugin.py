@@ -13,6 +13,7 @@ from typing import Any
 import ckan.plugins as p
 import ckan.plugins.toolkit as tk
 from ckan.common import CKANConfig
+from ckan.lib.plugins import DefaultTranslation
 from ckan.types import Context
 
 from ckanext.jsonview import views
@@ -27,16 +28,23 @@ def formatos() -> list[str]:
 
 
 @tk.blanket.config_declarations
-class JsonView(p.SingletonPlugin):
+class JsonView(p.SingletonPlugin, DefaultTranslation):
     p.implements(p.IConfigurer, inherit=True)
     p.implements(p.IResourceView, inherit=True)
     p.implements(p.IBlueprint)
+    p.implements(p.ITranslation)
 
     # IConfigurer
 
     def update_config(self, config: CKANConfig):
         tk.add_template_directory(config, "templates")
         tk.add_resource("assets", "ckanext-jsonview")
+
+    # ITranslation
+
+    def i18n_domain(self) -> str:
+        # O padrão do CKAN seria "ckanext-" + nome do plugin ("ckanext-json_view").
+        return "ckanext-jsonview"
 
     # IBlueprint
 
@@ -48,7 +56,7 @@ class JsonView(p.SingletonPlugin):
     def info(self) -> dict[str, Any]:
         return {
             "name": "json_view",
-            "title": "JSON paginado",
+            "title": tk._("Paged JSON"),
             "default_title": "JSON",
             "icon": "code",
             # Página própria em iframe, como o text_view: assim os botões

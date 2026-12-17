@@ -93,16 +93,18 @@ def _arquivo_do_recurso(id: str, resource_id: str) -> tuple[Optional[str], Optio
         package = tk.get_action("package_show")({}, {"id": id})
         resource = tk.get_action("resource_show")({}, {"id": resource_id})
     except tk.ObjectNotFound:
-        return None, _erro("Recurso não encontrado.", 404)
+        return None, _erro(tk._("Resource not found."), 404)
     except tk.NotAuthorized:
-        return None, _erro("Sem permissão para ver este recurso.", 403)
+        return None, _erro(tk._("Not authorized to see this resource."), 403)
 
     if resource.get("package_id") != package["id"]:
-        return None, _erro("Recurso não encontrado.", 404)
+        return None, _erro(tk._("Resource not found."), 404)
     if resource.get("url_type") != "upload":
         return None, _erro(
-            "Só arquivos enviados ao portal podem ser paginados; "
-            "este recurso aponta para uma URL externa.",
+            tk._(
+                "Only files uploaded to the site can be paged; "
+                "this resource points to an external URL."
+            ),
             400,
         )
 
@@ -110,7 +112,7 @@ def _arquivo_do_recurso(id: str, resource_id: str) -> tuple[Optional[str], Optio
     if not os.path.isfile(caminho_arquivo):
         log.warning("jsonview: arquivo ausente para o recurso %s: %s",
                     resource["id"], caminho_arquivo)
-        return None, _erro("O arquivo deste recurso não foi encontrado no servidor.", 404)
+        return None, _erro(tk._("The file of this resource was not found on the server."), 404)
     return caminho_arquivo, None
 
 
@@ -125,7 +127,10 @@ def pagina(id: str, resource_id: str) -> Response:
         offset = _inteiro("offset", 0, 0)
         limit = _inteiro("limit", tk.config.get("ckanext.jsonview.itens_por_pagina"), 1, teto)
     except ValueError:
-        return _erro(f"offset deve ser >= 0 e limit deve estar entre 1 e {teto}.", 400)
+        return _erro(
+            tk._("offset must be >= 0 and limit must be between 1 and {max}.").format(max=teto),
+            400,
+        )
 
     caminho: Optional[str] = tk.request.args.get("caminho")
     if caminho is not None:
@@ -141,7 +146,7 @@ def pagina(id: str, resource_id: str) -> Response:
                 if caminho is None:
                     caminho = paginacao.detectar_caminho(arquivo)
                     if caminho is None:
-                        return _erro("O arquivo não tem uma lista para contar.", 400)
+                        return _erro(tk._("The file has no list to count."), 400)
                 chave = _chave_total(caminho_arquivo, caminho)
                 total = _total_em_cache(chave)
                 if total is None:
@@ -157,9 +162,12 @@ def pagina(id: str, resource_id: str) -> Response:
                 limite_trecho=tk.config.get("ckanext.jsonview.tamanho_trecho"),
             )
     except paginacao.CaminhoInvalido:
-        return _erro(f'O caminho "{caminho}" não aponta para uma lista neste arquivo.', 400)
+        return _erro(
+            tk._('The path "{path}" does not point to a list in this file.').format(path=caminho),
+            400,
+        )
     except ijson.JSONError as exc:
-        return _erro(f"JSON inválido: {paginacao._mensagem(exc)}", 400)
+        return _erro(tk._("Invalid JSON: {error}").format(error=paginacao._mensagem(exc)), 400)
 
     dados = resultado.como_dict()
     dados["tamanho_arquivo"] = tamanho

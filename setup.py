@@ -3,8 +3,8 @@ from setuptools import setup
 
 setup(
     name="ckanext-jsonview",
-    version="0.1.0",
-    description="Visualização paginada de recursos JSON grandes para o CKAN",
+    version="0.2.0",
+    description="Paged view of large JSON resources for CKAN",
     license="AGPL-3.0-or-later",
     packages=["ckanext", "ckanext.jsonview"],
     namespace_packages=["ckanext"],
@@ -14,6 +14,9 @@ setup(
             "config_declaration.yaml",
             "templates/jsonview/*.html",
             "assets/*",
+            "i18n/*.pot",
+            "i18n/*/LC_MESSAGES/*.po",
+            "i18n/*/LC_MESSAGES/*.mo",
         ],
     },
     python_requires=">=3.9",

@@ -1,101 +1,133 @@
 # ckanext-jsonview
 
-Visualização **"JSON paginado"** para recursos JSON do CKAN 2.11.
+**English** · [Português](README.pt-BR.md)
 
-O `text_view` do CKAN baixa o arquivo inteiro no navegador, reformata e colore
-tudo de uma vez. Com JSON de poucos MB isso trava a aba. Aqui o **servidor** lê
-o arquivo aos poucos (com [`ijson`](https://pypi.org/project/ijson/)) e o
-navegador recebe uma página de itens por vez.
+A **"Paged JSON"** view for JSON resources in CKAN 2.11.
 
-## O que a pessoa vê
+CKAN's `text_view` downloads the whole file in the browser, then reformats and
+highlights it all at once. With a JSON file of a few MB that freezes the tab.
+Here the **server** reads the file incrementally (with
+[`ijson`](https://pypi.org/project/ijson/)) and the browser receives one page of
+items at a time.
 
-- Itens da lista, 50 por página (20 a 500, à escolha), com primeira, anterior,
-  próxima e última página e "ir para o item N".
-- Cada item numa linha com um resumo; ao abrir, uma árvore cujos ramos só são
-  montados quando expandidos.
-- O total de itens, contado automaticamente em arquivos até 20 MB, ou com o
-  botão "Contar itens" acima disso.
-- Arquivo sem lista (um objeto só) ou inválido logo no início: o primeiro 1 MB
-  como texto, com aviso. JSON quebrado no meio: os itens lidos até o erro, com aviso.
+## What users see
 
-## Qual lista é paginada
+- The items of the list, 50 per page (20 to 500, user's choice), with first,
+  previous, next and last page, and "go to item N".
+- One line per item with a summary; once opened, a tree whose branches are only
+  built when expanded.
+- The total number of items, counted automatically for files up to 20 MB, or
+  with the "Count items" button above that.
+- A file without a list (a single object), or invalid right at the start: the
+  first 1 MB as text, with a notice. JSON broken halfway: the items read up to
+  the error, with a notice.
 
-Detectada sozinha, lendo só o começo do arquivo:
+## Which list is paged
 
-| Arquivo | Lista paginada |
+Detected automatically, reading only the beginning of the file:
+
+| File | Paged list |
 |---|---|
-| `[{...}, {...}]` | a raiz |
-| `{"meta": {...}, "dados": [...]}` | a primeira chave de 1º nível cujo valor é lista (`dados`) |
+| `[{...}, {...}]` | the root |
+| `{"meta": {...}, "data": [...]}` | the first top-level key whose value is a list (`data`) |
 
-Para outra lista, informe o **caminho** no formulário da visualização, com
-pontos entre as chaves: `resposta.registros`.
+For another list, fill in the **path** in the view form, with dots between the
+keys: `response.records`.
 
-## URL paginada (para outros sistemas)
+## Paged URL (for other systems)
 
 ```
-GET /dataset/<dataset>/resource/<resource_id>/json?offset=0&limit=50[&caminho=dados][&contar=1]
+GET /dataset/<dataset>/resource/<resource_id>/json?offset=0&limit=50[&caminho=data][&contar=1]
 ```
 
 ```json
-{"modo": "lista", "caminho": "dados", "offset": 0, "limit": 50,
+{"modo": "lista", "caminho": "data", "offset": 0, "limit": 50,
  "itens": [...], "tem_mais": true, "total": 37000,
  "tamanho_arquivo": 9400360, "contagem_automatica": true}
 ```
 
-- `total` é `null` até alguém contar (`contar=1`, que devolve só `{"caminho", "total"}`)
-  ou até uma página chegar ao fim da lista. O valor fica em cache por worker até o
-  arquivo mudar.
-- Sem lista: `{"modo": "trecho", "texto": "...", "truncado": false, ...}`.
-- Erros: `{"erro": "..."}` com 400 (parâmetro ou caminho inválido), 403 (sem
-  permissão) ou 404.
+- `caminho` is the path of the list; `contar=1` asks for the item count.
+- `total` is `null` until someone counts (`contar=1`, which returns only
+  `{"caminho", "total"}`) or until a page reaches the end of the list. The value
+  is cached per worker until the file changes.
+- No list: `{"modo": "trecho", "texto": "...", "truncado": false, ...}`.
+- Errors: `{"erro": "..."}` with 400 (invalid parameter or path), 403 (not
+  authorized) or 404. The message follows the site language.
 
-As permissões são as do CKAN: o endpoint chama `package_show` e `resource_show`
-como o usuário da requisição, então conjunto privado só responde a quem pode vê-lo.
+Permissions are CKAN's own: the endpoint calls `package_show` and
+`resource_show` as the requesting user, so a private dataset only answers to
+those who can see it.
 
-## Limites conhecidos
+## Known limits
 
-- **Só arquivos enviados ao portal** (`url_type = upload`). JSON por link externo
-  não ganha esta visualização: o servidor teria de baixar o arquivo a cada página
-  e se proteger de SSRF.
-- **Páginas distantes custam mais**: para chegar ao item N o servidor lê os N
-  anteriores (e os descarta). Com o backend em C do ijson, a última página de um
-  arquivo de 9 MB sai em ~0,15 s. Bem acima disso, vale guardar a posição no
-  arquivo de cada página.
-- O upload no CKAN é limitado a 10 MB por padrão (`ckan.max_resource_size`).
+- **Uploaded files only** (`url_type = upload`). JSON linked from an external
+  URL does not get this view: the server would have to download the file for
+  every page and guard against SSRF.
+- **Far pages cost more**: to reach item N the server reads (and discards) the N
+  items before it. With ijson's C backend, the last page of a 9 MB file takes
+  ~0.15 s. Well beyond that, it would pay off to store the file offset of each
+  page.
+- CKAN limits uploads to 10 MB by default (`ckan.max_resource_size`).
 
-## Instalação
+## Installation
 
 ```bash
-pip install -e /caminho/para/ckanext-jsonview
+pip install -e /path/to/ckanext-jsonview
 ```
 
-No `ckan.ini`, acrescente `json_view` a `ckan.plugins` e, para que os recursos
-novos já nasçam com a visualização, a `ckan.views.default_views`. Recursos já
-existentes ganham a visualização com:
+In `ckan.ini`, add `json_view` to `ckan.plugins` and, so that new resources get
+the view, to `ckan.views.default_views`. Existing resources get the view with:
 
 ```bash
 ckan -c /etc/ckan/ckan.ini views create json_view
 ```
 
-## Configuração
+To keep JSON from also getting the `text_view` on new resources, set
+`ckan.preview.json_formats=` (empty) in `ckan.ini`.
 
-| Opção | Padrão | |
+## Configuration
+
+| Option | Default | |
 |---|---|---|
-| `ckanext.jsonview.formats` | `json` | formatos atendidos, separados por espaço |
-| `ckanext.jsonview.itens_por_pagina` | `50` | padrão, quando a visualização não define |
-| `ckanext.jsonview.max_itens_por_pagina` | `500` | teto do `limit` |
-| `ckanext.jsonview.tamanho_trecho` | `1048576` | bytes mostrados quando não há lista |
-| `ckanext.jsonview.contagem_automatica_ate` | `20971520` | contar o total sozinho até este tamanho |
+| `ckanext.jsonview.formats` | `json` | handled formats, separated by spaces |
+| `ckanext.jsonview.itens_por_pagina` | `50` | default, when the view does not set one |
+| `ckanext.jsonview.max_itens_por_pagina` | `500` | upper bound of `limit` |
+| `ckanext.jsonview.tamanho_trecho` | `1048576` | bytes shown when there is no list |
+| `ckanext.jsonview.contagem_automatica_ate` | `20971520` | count the total automatically up to this size |
 
-Para o JSON não ganhar também o `text_view` em recursos novos, esvazie
-`ckan.preview.json_formats=` no `ckan.ini`.
+Colors come from the CSS variables `--jsonview-cor` and `--jsonview-cor-escura`,
+which the site theme can redefine.
 
-As cores vêm das variáveis CSS `--jsonview-cor` e `--jsonview-cor-escura`, que o
-tema do portal pode redefinir.
+## Translations
 
-## Testes
+The extension's texts are in English and are translated by CKAN's i18n. A
+Brazilian Portuguese translation ships with the package
+(`ckanext/jsonview/i18n`).
 
-O núcleo (`paginacao.py`) não depende do CKAN:
+The JavaScript texts are served by CKAN from files it generates under
+`ckan.storage_path`. `ckan run` generates them on start; under uWSGI or gunicorn
+(the official Docker images, for instance) run, after installing or updating
+the extension:
+
+```bash
+ckan -c /etc/ckan/ckan.ini translation js
+```
+
+To add a language (`es` in the example) or update the catalogs after changing
+texts, with CKAN installed (the `ckan` extractor reads the Jinja templates):
+
+```bash
+pybabel extract -F babel.cfg -o ckanext/jsonview/i18n/ckanext-jsonview.pot .
+pybabel init   -D ckanext-jsonview -i ckanext/jsonview/i18n/ckanext-jsonview.pot \
+               -d ckanext/jsonview/i18n -l es      # new language
+pybabel update -D ckanext-jsonview -i ckanext/jsonview/i18n/ckanext-jsonview.pot \
+               -d ckanext/jsonview/i18n            # existing languages
+pybabel compile -D ckanext-jsonview -d ckanext/jsonview/i18n
+```
+
+## Tests
+
+The core (`paginacao.py`) does not depend on CKAN:
 
 ```bash
 docker run --rm --entrypoint sh -e HOME=/tmp -e PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
@@ -104,6 +136,6 @@ docker run --rm --entrypoint sh -e HOME=/tmp -e PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
    python3 -m pytest -q -p no:cacheprovider ckanext/jsonview/tests'
 ```
 
-## Licença
+## License
 
-[AGPL-3.0-or-later](LICENSE), a mesma do CKAN.
+[AGPL-3.0-or-later](LICENSE), the same as CKAN.
