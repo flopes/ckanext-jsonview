@@ -63,6 +63,20 @@ como o usuário da requisição, então conjunto privado só responde a quem pod
   arquivo de cada página.
 - O upload no CKAN é limitado a 10 MB por padrão (`ckan.max_resource_size`).
 
+## Instalação
+
+```bash
+pip install -e /caminho/para/ckanext-jsonview
+```
+
+No `ckan.ini`, acrescente `json_view` a `ckan.plugins` e, para que os recursos
+novos já nasçam com a visualização, a `ckan.views.default_views`. Recursos já
+existentes ganham a visualização com:
+
+```bash
+ckan -c /etc/ckan/ckan.ini views create json_view
+```
+
 ## Configuração
 
 | Opção | Padrão | |
@@ -73,16 +87,23 @@ como o usuário da requisição, então conjunto privado só responde a quem pod
 | `ckanext.jsonview.tamanho_trecho` | `1048576` | bytes mostrados quando não há lista |
 | `ckanext.jsonview.contagem_automatica_ate` | `20971520` | contar o total sozinho até este tamanho |
 
-No `ckan.ini` deste repositório, `ckan.preview.json_formats=` (vazio) tira o JSON
-do `text_view`, para que ele não volte a ser criado em recursos novos.
+Para o JSON não ganhar também o `text_view` em recursos novos, esvazie
+`ckan.preview.json_formats=` no `ckan.ini`.
+
+As cores vêm das variáveis CSS `--jsonview-cor` e `--jsonview-cor-escura`, que o
+tema do portal pode redefinir.
 
 ## Testes
 
 O núcleo (`paginacao.py`) não depende do CKAN:
 
 ```bash
-docker run --rm --entrypoint sh -e PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
-  -v "$PWD/ckanext-jsonview":/src:ro ckan-local:2.11.5 -c \
+docker run --rm --entrypoint sh -e HOME=/tmp -e PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
+  -v "$PWD":/src:ro ckan/ckan-base:2.11.5 -c \
   'cp -r /src /tmp/ext && cd /tmp/ext && pip install -q --user -e . pytest && \
    python3 -m pytest -q -p no:cacheprovider ckanext/jsonview/tests'
 ```
+
+## Licença
+
+[AGPL-3.0-or-later](LICENSE), a mesma do CKAN.

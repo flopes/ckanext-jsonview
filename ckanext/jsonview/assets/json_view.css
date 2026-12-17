@@ -1,4 +1,12 @@
-/* Visualização "JSON paginado". Verde IFRN: #00713D. */
+/* Visualização "JSON paginado".
+ *
+ * As cores seguem estas variáveis; o tema do portal pode redefini-las, por exemplo:
+ *   :root { --jsonview-cor: var(--jsonview-cor); --jsonview-cor-escura: var(--jsonview-cor-escura); }
+ */
+:root {
+  --jsonview-cor: #206b82;
+  --jsonview-cor-escura: #164a5b;
+}
 
 body {
   margin: 0;
@@ -46,19 +54,19 @@ body {
 
 .jsonview-botao {
   padding: 3px 10px;
-  border: 1px solid #00713D;
+  border: 1px solid var(--jsonview-cor);
   border-radius: 4px;
   background: #fff;
-  color: #00713D;
+  color: var(--jsonview-cor);
   font: inherit;
   cursor: pointer;
 }
-.jsonview-botao:hover:not(:disabled) { background: #00713D; color: #fff; }
+.jsonview-botao:hover:not(:disabled) { background: var(--jsonview-cor); color: #fff; }
 .jsonview-botao:disabled { opacity: .4; cursor: default; }
 
 .jsonview-ir-numero { width: 7em; }
 .jsonview-ferramentas select, .jsonview-ferramentas input { font: inherit; padding: 1px 4px; }
-.jsonview-link { color: #00713D; }
+.jsonview-link { color: var(--jsonview-cor); }
 
 .jsonview-conteudo {
   flex: 1;
@@ -89,7 +97,7 @@ body {
 .jv-filhos { padding-left: 18px; border-left: 1px dotted #ccc; margin-left: 5px; }
 .jv-linha { padding-left: 14px; white-space: pre-wrap; word-break: break-word; }
 
-.jv-chave { color: #004B29; font-weight: 600; margin-right: 6px; }
+.jv-chave { color: var(--jsonview-cor-escura); font-weight: 600; margin-right: 6px; }
 .jv-chave::after { content: ":"; }
 .jsonview-itens > li > .jv-no > summary > .jv-chave::after,
 .jsonview-itens > li > .jv-linha > .jv-chave::after { content: ""; }
@@ -102,7 +110,7 @@ body {
   margin: 4px 0 4px 14px;
   border: 0;
   background: none;
-  color: #00713D;
+  color: var(--jsonview-cor);
   text-decoration: underline;
   cursor: pointer;
   font: inherit;
