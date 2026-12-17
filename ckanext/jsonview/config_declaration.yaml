@@ -1,0 +1,36 @@
+version: 1
+groups:
+  - annotation: ckanext-jsonview
+    options:
+      - key: ckanext.jsonview.formats
+        default: json
+        description: |
+          Formatos de recurso (campo "Formato", sem diferenciar maiúsculas)
+          atendidos pela visualização "JSON paginado", separados por espaço.
+
+      - key: ckanext.jsonview.itens_por_pagina
+        type: int
+        default: 50
+        description: Itens por página quando a visualização não define outro valor.
+
+      - key: ckanext.jsonview.max_itens_por_pagina
+        type: int
+        default: 500
+        description: |
+          Teto do parâmetro `limit` da URL de páginas. Protege o servidor e o
+          navegador de quem pedir a lista inteira numa página só.
+
+      - key: ckanext.jsonview.tamanho_trecho
+        type: int
+        default: 1048576
+        description: |
+          Bytes mostrados como texto quando o arquivo não tem lista paginável
+          ou é inválido logo no início.
+
+      - key: ckanext.jsonview.contagem_automatica_ate
+        type: int
+        default: 20971520
+        description: |
+          Arquivos até este tamanho (bytes) têm o total de itens contado ao
+          abrir a visualização. Acima disso a contagem é feita só quando a
+          pessoa pede, porque percorre o arquivo inteiro e ocupa um worker.

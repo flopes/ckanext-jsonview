@@ -1,0 +1,13 @@
+main-css:
+  output: ckanext-jsonview/%(version)s_jsonview.css
+  contents:
+    - json_view.css
+
+main:
+  output: ckanext-jsonview/%(version)s_jsonview.js
+  extra:
+    preload:
+      - base/main
+      - ckanext-jsonview/main-css
+  contents:
+    - json_view.js

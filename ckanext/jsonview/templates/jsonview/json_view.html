@@ -1,0 +1,28 @@
+{#
+  Página da visualização, carregada pelo CKAN dentro de um iframe (e direto,
+  no botão "Tela cheia"). Segue o text_view: estende o base.html e descarta o
+  CSS do portal, mantendo só o desta visualização.
+#}
+{% extends "base.html" %}
+
+{% block subtitle %}{% endblock %}
+
+{% block page %}
+  <div class="jsonview"
+       data-module="json-view"
+       data-module-url="{{ jsonview_url }}"
+       {#- Só quando definido: o ckan.module lê atributo vazio como `true`. #}
+       {% if jsonview_caminho %}data-module-caminho="{{ jsonview_caminho }}"{% endif %}
+       data-module-itens="{{ jsonview_itens }}"
+       data-module-teto="{{ jsonview_teto }}"
+       data-module-download="{{ resource.url }}">
+    <noscript>Esta visualização precisa de JavaScript. Use o botão de download do recurso.</noscript>
+    <div class="jsonview-carregando">Carregando…</div>
+  </div>
+
+  {% block scripts %}{% endblock %}
+  {% block styles %}{% endblock %}
+  {% block custom_styles %}{% endblock %}
+
+  {% asset 'ckanext-jsonview/main' %}
+{% endblock %}
